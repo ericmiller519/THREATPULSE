@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreatPulse — Miller Innovations LLC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+
+    /* ── DESIGN TOKENS ── */
+    :root {
+      --bg:           #161b22;
+      --surface:      #1e2530;
+      --surface2:     #252d3a;
+      --surface3:     #2d3748;
+      --border:       #2d3748;
+      --border-lit:   #3d4f6a;
+
+      --text-primary: #f0f4f8;
+      --text-body:    #a8b8cc;
+      --text-muted:   #566880;
+      --text-faint:   #354458;
+
+      --red:          #ff6b6b;
+      --red-dim:      rgba(255,107,107,0.12);
+      --red-border:   rgba(255,107,107,0.25);
+
+      --orange:       #ffa94d;
+      --orange-dim:   rgba(255,169,77,0.12);
+      --orange-border:rgba(255,169,77,0.25);
+
+      --amber:        #ffd43b;
+      --amber-dim:    rgba(255,212,59,0.1);
+      --amber-border: rgba(255,212,59,0.25);
+
+      --green:        #69db7c;
+      --green-dim:    rgba(105,219,124,0.1);
+      --green-border: rgba(105,219,124,0.25);
+
+      --accent:       #4dabf7;
+      --accent-dim:   rgba(77,171,247,0.1);
+      --accent-glow:  rgba(77,171,247,0.2);
+
+      --radius:       12px;
+      --radius-sm:    8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 40px 24px 100px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* subtle grid pattern in background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(77,171,247,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(77,171,247,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── TOP NAV BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #4dabf7, #748ffc);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 20px rgba(77,171,247,0.3);
+    }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(105,219,124,0.08);
+      border: 1px solid rgba(105,219,124,0.2);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--green);
+      letter-spacing: 1px;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: breathe 2s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(0.7); opacity: 0.4; }
+    }
+
+    .version-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 1px;
+    }
+
+    /* ── SUMMARY CARDS ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .summary-card:hover { border-color: var(--border-lit); transform: translateY(-2px); }
+
+    /* colored top accent bar */
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .summary-card.s-critical::before { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .summary-card.s-high::before     { background: var(--orange); box-shadow: 0 0 10px var(--orange); }
+    .summary-card.s-medium::before   { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .summary-card.s-low::before      { background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+    .summary-card .count {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .summary-card .label {
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .count-critical { color: var(--red); }
+    .count-high     { color: var(--orange); }
+    .count-medium   { color: var(--amber); }
+    .count-low      { color: var(--green); }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.2px;
+    }
+
+    .filter-btn:hover  { border-color: var(--border-lit); color: var(--text-body); }
+    .filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    /* ── SIMULATE BUTTON ── */
+    .simulate-btn {
+      background: var(--red-dim);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    .simulate-btn:hover {
+      background: rgba(255,107,107,0.2);
+      border-color: var(--red);
+      box-shadow: 0 0 20px rgba(255,107,107,0.15);
+    }
+
+    /* ── ALERT LIST HEADER ── */
+    .list-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .list-header-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .list-header-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── ALERT CARD ── */
+    .alert-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .alert-card:hover {
+      border-color: var(--border-lit);
+      transform: translateX(3px);
+    }
+
+    .alert-card.new-alert {
+      animation: slideIn 0.4s ease, flashBorder 2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes flashBorder {
+      0%   { border-color: var(--red); box-shadow: 0 0 24px rgba(255,107,107,0.2); }
+      70%  { border-color: var(--red); }
+      100% { border-color: var(--border); box-shadow: none; }
+    }
+
+    /* severity left accent */
+    .sev-critical { border-left: 3px solid var(--red); }
+    .sev-high     { border-left: 3px solid var(--orange); }
+    .sev-medium   { border-left: 3px solid var(--amber); }
+    .sev-low      { border-left: 3px solid var(--green); }
+
+    .alert-card.open.sev-critical { box-shadow: 0 4px 32px rgba(255,107,107,0.08); }
+    .alert-card.open.sev-high     { box-shadow: 0 4px 32px rgba(255,169,77,0.08); }
+    .alert-card.open.sev-medium   { box-shadow: 0 4px 32px rgba(255,212,59,0.06); }
+    .alert-card.open.sev-low      { box-shadow: 0 4px 32px rgba(105,219,124,0.06); }
+
+    /* ── ALERT HEADER ROW ── */
+    .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+    }
+
+    .severity-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-critical { background: var(--red-dim);    color: var(--red);    border: 1px solid var(--red-border); }
+    .badge-high     { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange-border); }
+    .badge-medium   { background: var(--amber-dim);  color: var(--amber);  border: 1px solid var(--amber-border); }
+    .badge-low      { background: var(--green-dim);  color: var(--green);  border: 1px solid var(--green-border); }
+
+    .alert-title {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.1px;
+    }
+
+    .alert-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      color: var(--text-faint);
+      font-size: 12px;
+      transition: transform 0.25s, color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .alert-card.open .chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    /* ── ALERT BODY ── */
+    .alert-body {
+      display: none;
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .alert-card.open .alert-body { display: block; }
+
+    .alert-category {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-faint);
+      margin: 16px 0 8px;
+    }
+
+    .alert-description {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-body);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    .action-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .action-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .action-text {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.75;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+    }
+
+    .ack-btn {
+      background: transparent;
+      border: 1px solid rgba(105,219,124,0.2);
+      color: var(--green);
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.2px;
+    }
+
+    .ack-btn:hover { background: var(--green-dim); border-color: var(--green); }
+    .ack-btn:disabled { opacity: 0.4; cursor: default; }
+
+    .acknowledged { opacity: 0.3; pointer-events: none; }
+
+    /* ── EMPTY STATE ── */
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-faint);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 60px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-left {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 1px;
+    }
+
+    .footer-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 1px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 560px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .toolbar { flex-direction: column; align-items: flex-start; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-name">ThreatPulse</div>
+          <div class="brand-tag">MILLER INNOVATIONS LLC</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="version-tag">v1.0</span>
+        <div class="live-pill">
+          <div class="live-dot"></div>
+          LIVE
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY COUNTS -->
+    <div class="summary-grid" id="summary"></div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <button class="simulate-btn" onclick="simulateAlert()">
+        🚨 Simulate Critical Alert
+      </button>
+    </div>
+
+    <!-- ALERT LIST -->
+    <div class="list-header">
+      <span class="list-header-text">Active Alerts</span>
+      <div class="list-header-line"></div>
+    </div>
+
+    <div id="alert-list"></div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <span class="footer-left">threatpulse v1.0</span>
+      <span class="footer-right">miller innovations llc</span>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

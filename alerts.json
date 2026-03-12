@@ -1,0 +1,81 @@
+{
+  "dashboard": "ThreatPulse",
+  "company": "Miller Innovations LLC",
+  "author": "Eric Miller-Saisi",
+  "version": "1.0",
+  "updated": "2024-03-11",
+  "alerts": [
+    {
+      "id": 1,
+      "severity": "critical",
+      "category": "Unauthorized Access",
+      "title": "Multiple failed login attempts detected",
+      "description": "Account locked after 5 failed login attempts from unknown IP. Possible brute force attack.",
+      "action": "Lock account immediately. Notify user. Escalate to security team with IP logs.",
+      "timestamp": ""
+    },
+    {
+      "id": 2,
+      "severity": "critical",
+      "category": "Data Breach",
+      "title": "Possible customer data exposure",
+      "description": "Unusual data export detected from admin account outside business hours.",
+      "action": "STOP. Do not handle alone. Notify team lead and security immediately. Document everything.",
+      "timestamp": ""
+    },
+    {
+      "id": 3,
+      "severity": "high",
+      "category": "Phishing",
+      "title": "Customer reported suspicious email",
+      "description": "Customer received email impersonating our support team asking for login credentials.",
+      "action": "Ask customer to forward email to security. Do not click any links. Log and escalate.",
+      "timestamp": ""
+    },
+    {
+      "id": 4,
+      "severity": "high",
+      "category": "Unauthorized Access",
+      "title": "Login from unrecognized device",
+      "description": "User account accessed from a new device in a different country than usual.",
+      "action": "Contact the user to verify. If unrecognized, reset credentials and review account activity.",
+      "timestamp": ""
+    },
+    {
+      "id": 5,
+      "severity": "medium",
+      "category": "Permission Issue",
+      "title": "User requesting elevated access",
+      "description": "Support agent requesting admin-level permissions to resolve a customer issue.",
+      "action": "Verify with their manager. Grant temporary access only if approved. Log the grant.",
+      "timestamp": ""
+    },
+    {
+      "id": 6,
+      "severity": "medium",
+      "category": "Suspicious Activity",
+      "title": "Unusual volume of API requests",
+      "description": "Single customer account making 500+ API calls in under 10 minutes.",
+      "action": "Check if automated or legitimate. Throttle if needed and notify the customer.",
+      "timestamp": ""
+    },
+    {
+      "id": 7,
+      "severity": "low",
+      "category": "Policy Violation",
+      "title": "Weak password flagged on new account",
+      "description": "New user account created with a password that does not meet security policy requirements.",
+      "action": "Send automated password strength notification. Escalate only if ignored after 48 hours.",
+      "timestamp": ""
+    },
+    {
+      "id": 8,
+      "severity": "low",
+      "category": "General",
+      "title": "User session expired, data unsaved",
+      "description": "Customer lost form data after session timeout during a long inspection report.",
+      "action": "Log as UX feedback and notify product team. No security risk.",
+      "timestamp": ""
+    }
+  ]
+}
